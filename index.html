@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContactHub | Smart Contact Manager</title>
+  <link rel="icon" href="./images/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="bg-body-tertiary">
+  <!-- start Header -->
+  <header class="bg-white border-bottom sticky-top">
+    <div class="container py-3">
+      <div class="row align-items-center g-2 g-md-3">
+        <div class="col col-md-auto">
+          <a href="#" class="d-flex align-items-center gap-2 text-decoration-none text-body">
+            <span class="brand-icon bg-primary text-white rounded-3 d-flex align-items-center justify-content-center">
+              <i class="fa-solid fa-address-book"></i>
+            </span>
+            <span class="lh-1">
+              <span class="d-block fs-5 fw-bold">Contact<span class="text-primary">Hub</span></span>
+              <small class="d-none d-sm-block text-secondary">Smart Contact Manager</small>
+            </span>
+          </a>
+        </div>
+
+        <div class="col-12 col-md order-last order-md-0">
+          <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-secondary"></i>
+            <input
+              type="text"
+              id="searchInput"
+              class="form-control ps-5"
+              placeholder="Search by name, phone, or email..."
+            />
+          </div>
+        </div>
+
+        <div class="col-auto">
+          <button type="button" class="btn btn-primary fw-semibold" id="addBtn">
+            <i class="fa-solid fa-plus"></i>
+            <span class="d-none d-sm-inline ms-2">Add Contact</span>
+          </button>
+        </div>
+
+        <div class="col-auto">
+          <img
+            src="images/avatar/Ehab.jpg"
+            alt="Profile"
+            id="profileImg"
+            class="profile-box rounded-3 border object-fit-cover"
+          />
+          <span
+            id="profileFallback"
+            class="profile-box rounded-3 bg-primary text-white fw-bold d-none align-items-center justify-content-center"
+          >EH</span>
+        </div>
+
+      </div>
+    </div>
+  </header>
+  <!-- end Header -->
+
+  <main class="container py-4">
+    <!-- start Tabs + Group filter -->
+    <section class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center gap-3 mb-4">
+      <div class="nav nav-pills nav-fill flex-nowrap bg-body-secondary p-1 rounded-3 gap-1">
+        <button type="button" class="nav-link tab-all active" data-tab="all">
+          All <span class="count badge rounded-pill" id="countAll">0</span>
+        </button>
+        <button type="button" class="nav-link tab-fav" data-tab="favorites">
+          <i class="fa-solid fa-star d-none d-sm-inline"></i> Favorites
+          <span class="count badge rounded-pill" id="countFav">0</span>
+        </button>
+        <button type="button" class="nav-link tab-emg" data-tab="emergency">
+          <i class="fa-solid fa-heart-pulse d-none d-sm-inline"></i> Emergency
+          <span class="count badge rounded-pill" id="countEmg">0</span>
+        </button>
+      </div>
+
+      <select class="form-select w-auto group-select" id="groupFilter" aria-label="Filter by group">
+        <option value="">All groups</option>
+        <option value="family">Family</option>
+        <option value="friends">Friends</option>
+        <option value="work">Work</option>
+        <option value="school">School</option>
+        <option value="other">Other</option>
+      </select>
+    </section>
+    <!-- end Tabs + Group filter -->
+
+    <!-- start Title -->
+    <div class="mb-3">
+      <h2 class="fs-4 fw-bold mb-0" id="listTitle">All Contacts</h2>
+      <p class="text-secondary mb-0" id="listSubtitle">Manage and organize your contacts</p>
+    </div>
+    <!-- end Title -->
+
+    <!-- start Cards -->
+    <section class="row g-3" id="contactsGrid"></section>
+    <!-- end Cards -->
+
+    <!-- start Empty state -->
+    <section class="text-center text-secondary py-5" id="emptyState" hidden>
+      <div class="empty-icon bg-body-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3">
+        <i class="fa-solid fa-address-book fs-2"></i>
+      </div>
+      <h5>No contacts found</h5>
+      <p class="mb-0">Click "Add Contact" to get started</p>
+    </section>
+    <!-- end Empty state -->
+
+  </main>
+
+  <!-- start Modal (Add / Edit) -->
+  <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow">
+
+        <div class="modal-header">
+          <h5 class="modal-title fs-4 fw-bold" id="modalTitle">Add New Contact</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <form id="contactForm" novalidate>
+
+            <div class="text-center mb-4">
+              <div
+                id="photoPreview"
+                class="photo-preview rounded-circle overflow-hidden d-flex align-items-center justify-content-center text-white fs-1 mx-auto mb-3"
+              >
+                <i class="fa-solid fa-user"></i>
+              </div>
+
+              <label for="photoInput" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-camera"></i> Change Photo
+              </label>
+              <button type="button" class="btn btn-outline-danger btn-sm" id="removePhotoBtn" hidden>
+                <i class="fa-solid fa-trash"></i> Remove
+              </button>
+              <input type="file" id="photoInput" accept="image/*" hidden />
+            </div>
+
+            <div class="mb-3">
+              <label for="name" class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="name" placeholder="Enter full name" />
+              <div class="invalid-feedback" id="nameError"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="phone" class="form-label fw-medium">Phone Number <span class="text-danger">*</span></label>
+              <input type="tel" class="form-control" id="phone" placeholder="e.g., 01012345678" />
+              <div class="invalid-feedback" id="phoneError"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-medium">Email Address</label>
+              <input type="email" class="form-control" id="email" placeholder="name@example.com" />
+              <div class="invalid-feedback" id="emailError"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="address" class="form-label fw-medium">Address</label>
+              <input type="text" class="form-control" id="address" placeholder="Enter address" />
+            </div>
+
+            <div class="mb-3">
+              <label for="group" class="form-label fw-medium">Group</label>
+              <select class="form-select" id="group">
+                <option value="">Select a group</option>
+                <option value="family">Family</option>
+                <option value="friends">Friends</option>
+                <option value="work">Work</option>
+                <option value="school">School</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label fw-medium">Notes</label>
+              <textarea class="form-control" id="notes" rows="3" placeholder="Add notes about this contact"></textarea>
+            </div>
+
+            <div class="d-flex gap-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="favorite" />
+                <label class="form-check-label" for="favorite">
+                  <i class="fa-solid fa-star text-warning"></i> Favorite
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="emergency" />
+                <label class="form-check-label" for="emergency">
+                  <i class="fa-solid fa-heart-pulse text-danger"></i> Emergency
+                </label>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" form="contactForm" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i> Save Contact
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- end Modal (Add / Edit) -->
+
+  <!-- start Scripts -->
+  <script src="js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="js/main.js"></script>
+  <!-- end Scripts -->
+</body>
+</html>
